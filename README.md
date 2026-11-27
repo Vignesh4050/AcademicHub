@@ -460,14 +460,6 @@ The Student Academic Management System provides a centralized platform for manag
 
 The project demonstrates the practical use of Django, Python, MariaDB and frontend technologies in developing a role-based academic management web application.
 
-## 11. Repository
-
-**GitHub Repository:**
-
-https://github.com/shravani-cs/Student-Academic-Management-System
-
----
-
 **Project Name:** Student Academic Management System
 
 **Backend Framework:** Django
