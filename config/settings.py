@@ -78,23 +78,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# DATABASE
 DATABASES = {
     'default': dj_database_url.config(
-        default=os.environ.get('DATABASE_URL'),
         conn_max_age=600,
         ssl_require=True,
     )
 }
 
-# Local SQLite fallback when DATABASE_URL is not set.
-if not os.environ.get('DATABASE_URL'):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
+if os.environ.get('RENDER'):
+    print("ACADEMICHUB DATABASE:", DATABASES['default']['NAME'])
+    print("ACADEMICHUB DB HOST:", DATABASES['default'].get('HOST'))
 
 
 # PASSWORD VALIDATION
