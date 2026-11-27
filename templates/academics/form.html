@@ -1,0 +1,249 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Academic form container */
+    .academic-form-container {
+        max-width: 850px;
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .academic-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .academic-form-header {
+        padding: 20px 25px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .academic-form-header h4 {
+        margin: 0;
+        color: #172554;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .academic-form-body {
+        padding: 25px;
+    }
+
+    /* Form fields */
+    .academic-form-group {
+        margin-bottom: 22px;
+        width: 100%;
+    }
+
+    .academic-form-group label {
+        display: block !important;
+        width: 100%;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .academic-form-group input:not([type="checkbox"]),
+    .academic-form-group select,
+    .academic-form-group textarea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 11px 13px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        color: #1e293b !important;
+        font-size: 14px !important;
+        line-height: 1.5;
+        outline: none;
+    }
+
+    .academic-form-group input:not([type="checkbox"]),
+    .academic-form-group select {
+        min-height: 44px;
+    }
+
+    .academic-form-group textarea {
+        min-height: 115px !important;
+        height: 115px !important;
+        resize: vertical;
+    }
+
+    .academic-form-group input:focus,
+    .academic-form-group select:focus,
+    .academic-form-group textarea:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+    }
+
+    .academic-form-group input[type="checkbox"] {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .academic-form-group .form-text {
+        margin-top: 6px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .academic-form-group .text-danger {
+        margin-top: 6px;
+        font-size: 12px;
+    }
+
+    .academic-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .academic-save-btn {
+        background: #4f46e5;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        padding: 10px 23px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .academic-save-btn:hover {
+        background: #4338ca;
+        color: #ffffff;
+    }
+
+    .academic-cancel-btn {
+        color: #64748b;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 9px 20px;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .academic-cancel-btn:hover {
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    .academic-form-error {
+        margin-bottom: 20px;
+        padding: 12px 15px;
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 576px) {
+        .academic-form-container {
+            margin: 15px auto;
+            padding: 0 8px;
+        }
+
+        .academic-form-body {
+            padding: 18px;
+        }
+
+        .academic-form-header {
+            padding: 17px 18px;
+        }
+    }
+</style>
+
+<div class="academic-form-container">
+
+    <div class="academic-form-card">
+
+        <!-- Form heading -->
+        <div class="academic-form-header">
+            <h4>{{ page_title }}</h4>
+        </div>
+
+        <!-- Form body -->
+        <div class="academic-form-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- General form errors -->
+                {% if form.non_field_errors %}
+                    <div class="academic-form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- Form fields -->
+                {% for field in form %}
+
+                    <div class="academic-form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="text-danger">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <!-- Buttons -->
+                <div class="academic-form-actions">
+
+                    <button type="submit" class="academic-save-btn">
+                        Save
+                    </button>
+
+                    <a href="{% url cancel_url %}"
+                       class="academic-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

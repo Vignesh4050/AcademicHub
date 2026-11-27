@@ -1,0 +1,250 @@
+
+{% extends "base.html" %}
+{% block title %}Performance Reports | Student Academic{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Page Header */
+    .reports-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .reports-header-copy {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .reports-page-header .download-btn {
+        margin-left: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    /* Summary Cards */
+    .reports-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .reports-stat-card {
+        background: #ffffff;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        padding: 22px;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .reports-stat-label {
+        color: #64748B;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .reports-stat-value {
+        color: #0F172A;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    /* Responsive Layout */
+    @media (max-width: 768px) {
+        .reports-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .reports-page-header .download-btn {
+            margin-left: 0;
+        }
+
+        .reports-stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<!-- Page Heading and Download CSV -->
+<div class="reports-page-header">
+
+    <div class="reports-header-copy">
+        <p class="small text-muted mb-1">
+            Academic analytics
+        </p>
+
+        <h1 class="h3 fw-bold mb-1">
+            Performance reports
+        </h1>
+
+        <p class="text-muted mb-0">
+            {% if user.role == "STUDENT" %}
+                Your academic results and attendance summary.
+            {% elif user.role == "FACULTY" %}
+                Results and attendance for your assigned classes.
+            {% else %}
+                Student performance across the institution.
+            {% endif %}
+        </p>
+    </div>
+
+    <a class="btn btn-success download-btn"
+       href="{% url 'reports:export_performance_csv' %}">
+        Download CSV
+    </a>
+
+</div>
+
+
+<!-- Summary Cards -->
+<div class="reports-stats-grid">
+
+    <!-- Students Shown -->
+    <div class="reports-stat-card">
+        <div class="reports-stat-label">
+            Students shown
+        </div>
+
+        <div class="reports-stat-value">
+            {{ rows|length }}
+        </div>
+    </div>
+
+    <!-- Low Marks -->
+    <div class="reports-stat-card">
+        <div class="reports-stat-label">
+            Below {{ low_marks_threshold }}% marks
+        </div>
+
+        <div class="reports-stat-value">
+            {{ low_marks_count }}
+        </div>
+    </div>
+
+    <!-- Low Attendance -->
+    <div class="reports-stat-card">
+        <div class="reports-stat-label">
+            Below {{ low_attendance_threshold }}% attendance
+        </div>
+
+        <div class="reports-stat-value">
+            {{ low_attendance_count }}
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Student Performance Table -->
+<div class="card">
+
+    <div class="card-header py-3">
+        Student performance detail
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    {% if user.role != "STUDENT" %}
+                        <th>Roll number</th>
+                        <th>Student</th>
+                    {% endif %}
+
+                    <th>Average marks</th>
+                    <th>Attendance</th>
+                    <th>Marks records</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in rows %}
+
+                    <tr>
+
+                        {% if user.role != "STUDENT" %}
+                            <td class="fw-semibold">
+                                {{ row.student.roll_number }}
+                            </td>
+
+                            <td>
+                                {{ row.student.full_name }}
+                            </td>
+                        {% endif %}
+
+                        <td>
+                            {{ row.average_marks|floatformat:2 }}%
+                        </td>
+
+                        <td>
+                            {{ row.attendance_percentage|floatformat:2 }}%
+                        </td>
+
+                        <td>
+                            {{ row.marks_records }}
+                        </td>
+
+                        <td>
+                            {% if row.marks_records and row.average_marks < low_marks_threshold %}
+
+                                <span class="badge text-bg-danger">
+                                    Needs review
+                                </span>
+
+                            {% elif row.attendance_percentage and row.attendance_percentage < low_attendance_threshold %}
+
+                                <span class="badge text-bg-warning">
+                                    Low attendance
+                                </span>
+
+                            {% elif not row.marks_records %}
+
+                                <span class="badge text-bg-secondary">
+                                    Marks pending
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-success">
+                                    On track
+                                </span>
+
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-5">
+                            No performance records are available for this account yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

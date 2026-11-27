@@ -1,0 +1,375 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Marks Records{% endblock %}
+
+{% block content %}
+
+<style>
+    .marks-page {
+        padding: 12px 8px;
+    }
+
+    .marks-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .marks-heading h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 5px;
+    }
+
+    .marks-subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .student-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 18px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .student-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        background: #f0f6ff;
+        gap: 12px;
+    }
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .student-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .student-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #172554;
+        margin: 0;
+    }
+
+    .student-roll {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .subject-count {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .marks-table-wrapper {
+        padding: 8px 15px 12px;
+        overflow-x: auto;
+    }
+
+    .marks-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .marks-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 13px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .marks-table tbody td {
+        padding: 13px 12px;
+        font-size: 13px;
+        color: #334155;
+        border-bottom: 1px solid #edf2f7;
+        vertical-align: middle;
+    }
+
+    .marks-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .marks-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .grade-badge {
+        display: inline-block;
+        min-width: 27px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .grade-a {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .grade-b {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .grade-c {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .grade-f {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .action-btn {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 10px;
+    }
+
+    .edit-btn {
+        color: #4f46e5;
+    }
+
+    .delete-btn {
+        color: #dc2626;
+    }
+
+    .empty-marks {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 45px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media(max-width: 576px) {
+        .marks-heading h2 {
+            font-size: 21px;
+        }
+
+        .student-header {
+            padding: 13px;
+        }
+
+        .marks-table-wrapper {
+            padding: 5px 10px 10px;
+        }
+    }
+</style>
+
+<div class="marks-page">
+
+    <!-- Page heading -->
+    <div class="marks-heading">
+        <div>
+            <h2>Student Marks Records</h2>
+            <p class="marks-subtitle">
+                View and manage student academic performance.
+            </p>
+        </div>
+
+        {% if can_manage %}
+            <a href="{% url 'marks_create' %}"
+               class="btn btn-success">
+                + Enter Marks
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Student-wise grouped marks -->
+    {% for group in student_groups %}
+
+        <div class="student-card">
+
+            <!-- Student information -->
+            <div class="student-header">
+
+                <div class="student-info">
+
+                    <div class="student-avatar">
+                        {{ group.student.full_name|slice:":1"|upper }}
+                    </div>
+
+                    <div>
+                        <h5 class="student-name">
+                            {{ group.student.full_name }}
+                        </h5>
+
+                        <div class="student-roll">
+                            Roll Number: {{ group.student.roll_number }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <span class="subject-count">
+                    {{ group.records|length }} Subjects
+                </span>
+
+            </div>
+
+            <!-- Student subject marks -->
+            <div class="marks-table-wrapper">
+
+                <table class="marks-table">
+
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Internal</th>
+                            <th>Examination</th>
+                            <th>Total</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+
+                            {% if can_manage %}
+                                <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in group.records %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ record.subject.name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ record.internal_marks }}
+                                    / {{ record.subject.max_internal_marks }}
+                                </td>
+
+                                <td>
+                                    {{ record.exam_marks }}
+                                    / {{ record.subject.max_exam_marks }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ record.total_marks }}
+                                    </strong>
+                                    / {{ record.maximum_marks }}
+                                </td>
+
+                                <td>
+                                    {{ record.percentage }}%
+                                </td>
+
+                                <td>
+                                    {% if record.grade == 'A' %}
+                                        <span class="grade-badge grade-a">
+                                            A
+                                        </span>
+                                    {% elif record.grade == 'B' %}
+                                        <span class="grade-badge grade-b">
+                                            B
+                                        </span>
+                                    {% elif record.grade == 'C' %}
+                                        <span class="grade-badge grade-c">
+                                            C
+                                        </span>
+                                    {% else %}
+                                        <span class="grade-badge grade-f">
+                                            {{ record.grade }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                {% if can_manage %}
+                                    <td>
+                                        <a href="{% url 'marks_update' record.pk %}"
+                                           class="action-btn edit-btn">
+                                            Edit
+                                        </a>
+
+                                        <a href="{% url 'marks_delete' record.pk %}"
+                                           class="action-btn delete-btn">
+                                            Delete
+                                        </a>
+                                    </td>
+                                {% endif %}
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-marks">
+            <h5>No marks records found.</h5>
+            <p class="mb-0">
+                There are currently no marks records available for your account.
+            </p>
+        </div>
+
+    {% endfor %}
+
+    <!-- Back to dashboard -->
+    <div class="mt-3">
+        <a href="{% url 'dashboard' %}"
+           class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

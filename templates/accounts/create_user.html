@@ -1,0 +1,172 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create User Account{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="crumb-muted">Portal</span>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-active">Create User</span>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .user-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+        row-gap: 22px;
+        align-items: start;
+    }
+
+    .user-form-group {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .field-username {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .field-first_name {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .field-last_name {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .field-email {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .field-role {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .field-password1 {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .field-password2 {
+        grid-column: 1;
+        grid-row: 4;
+    }
+
+    .user-form-group label {
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .user-form-group input:not([type="checkbox"]):not([type="radio"]),
+    .user-form-group select,
+    .user-form-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 650px) {
+        .user-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .user-form-grid .user-form-group {
+            grid-column: 1;
+            grid-row: auto;
+        }
+    }
+</style>
+
+<div class="create-user-page">
+
+    <div class="create-user-card">
+
+        <div class="create-user-header">
+            <h2>Create User Account</h2>
+            <p>
+                Add a new administrator, faculty member or student
+                to the academic management system.
+            </p>
+        </div>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="user-form-grid">
+
+                {% for field in form %}
+
+                    <div class="user-form-group field-{{ field.name }}">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="required">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="field-help">
+                                {{ field.help_text|safe }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="field-error">
+                                {{ error }}
+                            </small>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="create-user-actions">
+
+                <button type="submit" class="create-account-btn">
+                    Create Account
+                </button>
+
+                <a href="{% url 'reports:dashboard' %}"
+                   class="cancel-account-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+document.querySelectorAll(
+    '.user-form-group input:not([type="checkbox"]):not([type="radio"]), .user-form-group textarea'
+).forEach(function(element) {
+    element.classList.add('form-control');
+});
+
+document.querySelectorAll('.user-form-group select').forEach(function(element) {
+    element.classList.add('form-select');
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,231 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Attendance History{% endblock %}
+
+{% block content %}
+
+<style>
+    .attendance-history-page {
+        width: 100%;
+    }
+
+    .attendance-history-heading {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .attendance-history-heading h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #172554;
+        margin: 0 0 5px;
+    }
+
+    .attendance-history-heading p {
+        color: #64748b;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .attendance-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #4f46e5;
+        color: white !important;
+        text-decoration: none !important;
+        border-radius: 8px;
+        padding: 11px 19px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        margin-left: auto;
+    }
+
+    .attendance-add-btn:hover {
+        background: #4338ca;
+    }
+
+    .attendance-history-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+    }
+
+    .attendance-history-table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+    }
+
+    .attendance-history-table th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .attendance-history-table td {
+        padding: 15px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .attendance-history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .attendance-history-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .attendance-edit-btn {
+        display: inline-block;
+        padding: 6px 12px;
+        border: 1px solid #c7d2fe;
+        border-radius: 6px;
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .attendance-edit-btn:hover {
+        background: #eef2ff;
+        color: #3730a3;
+    }
+
+    .attendance-back-btn {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 9px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+        .attendance-history-heading {
+            align-items: flex-start !important;
+        }
+
+        .attendance-add-btn {
+            margin-left: 0;
+        }
+
+        .attendance-history-card {
+            padding: 10px;
+        }
+    }
+</style>
+
+<div class="attendance-history-page">
+
+    <div class="attendance-history-heading">
+
+        <div>
+            <h2>Attendance History</h2>
+            <p>View and manage student attendance records.</p>
+        </div>
+
+        {% if can_manage %}
+            <a href="{% url 'mark_attendance' %}"
+               class="attendance-add-btn">
+                + Add Attendance
+            </a>
+        {% endif %}
+
+    </div>
+
+    <div class="attendance-history-card">
+
+        <div class="table-responsive">
+
+            <table class="attendance-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Roll Number</th>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+
+                        {% if can_manage %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                        <tr>
+                            <td>{{ record.date|date:"M d, Y" }}</td>
+
+                            <td>{{ record.student.roll_number }}</td>
+
+                            <td>{{ record.student.full_name }}</td>
+
+                            <td>{{ record.subject.name }}</td>
+
+                            <td>
+                                {% if record.status == 'PRESENT' %}
+                                    <span class="badge bg-success">Present</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Absent</span>
+                                {% endif %}
+                            </td>
+
+                            {% if can_manage %}
+                                <td>
+                                    <a href="{% url 'mark_attendance' %}?subject={{ record.subject_id }}&date={{ record.date|date:'Y-m-d' }}"
+                                       class="attendance-edit-btn">
+                                        Edit
+                                    </a>
+                                </td>
+                            {% endif %}
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="{% if can_manage %}6{% else %}5{% endif %}"
+                                class="text-center text-muted py-4">
+                                No attendance records found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="attendance-back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

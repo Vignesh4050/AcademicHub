@@ -1,0 +1,213 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .marks-form-container {
+        max-width: 850px;
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .marks-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+    }
+
+    .marks-form-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marks-form-header h4 {
+        margin: 0;
+        color: #172554;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .marks-form-body {
+        padding: 25px;
+    }
+
+    .marks-field {
+        width: 100%;
+        margin-bottom: 22px;
+    }
+
+    .marks-field label {
+        display: block !important;
+        width: 100%;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .marks-field input:not([type="checkbox"]),
+    .marks-field select,
+    .marks-field textarea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 44px;
+        box-sizing: border-box !important;
+        padding: 10px 13px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        color: #1e293b !important;
+        font-size: 14px !important;
+    }
+
+    .marks-field textarea {
+        min-height: 110px;
+    }
+
+    .marks-field input:focus,
+    .marks-field select:focus,
+    .marks-field textarea:focus {
+        outline: none;
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+    }
+
+    .marks-field .form-text {
+        margin-top: 6px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .marks-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .marks-save-btn {
+        background: #059669;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 10px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .marks-save-btn:hover {
+        background: #047857;
+    }
+
+    .marks-cancel-btn {
+        color: #4f46e5;
+        text-decoration: none;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .marks-cancel-btn:hover {
+        color: #3730a3;
+    }
+
+    .marks-error {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    @media(max-width: 576px) {
+        .marks-form-container {
+            padding: 0 8px;
+        }
+
+        .marks-form-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="marks-form-container">
+
+    <div class="marks-form-card">
+
+        <div class="marks-form-header">
+            <h4>{{ page_title }}</h4>
+        </div>
+
+        <div class="marks-form-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="marks-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="marks-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="text-danger">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="marks-form-actions">
+
+                    <button type="submit" class="marks-save-btn">
+                        Save Marks
+                    </button>
+
+                    <a href="{% url 'marks_list' %}"
+                       class="marks-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

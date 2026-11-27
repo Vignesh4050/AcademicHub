@@ -1,0 +1,122 @@
+
+{% extends "base_auth.html" %}
+
+{% block title %}Sign in | Student Academic{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <div class="login-brand">
+            <div class="login-logo">SA</div>
+            <h2>Student Academic</h2>
+            <p>Academic Management Portal</p>
+        </div>
+
+        <div class="login-heading">
+            <span class="login-badge">ACADEMIC PORTAL</span>
+            <h1>Welcome back</h1>
+            <p>Sign in with your assigned username and password.</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                The username or password is incorrect.
+                Please check your credentials.
+            </div>
+        {% endif %}
+
+        {% if next and user.is_authenticated %}
+            <div class="alert alert-warning">
+                Your account does not have permission to access that page.
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="login-field">
+                <label for="id_username">Username</label>
+                <input
+                    id="id_username"
+                    name="username"
+                    type="text"
+                    class="form-control"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="login-field">
+                <label for="id_password">Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        id="id_password"
+                        name="password"
+                        type="password"
+                        class="form-control"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="password-toggle">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-submit">
+                Sign in
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            Contact the administrator if you do not have an account
+            or your credentials are not working.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const toggle = document.getElementById("togglePassword");
+    const password = document.getElementById("id_password");
+
+    if (toggle && password) {
+        toggle.addEventListener("click", function () {
+
+            const visible = password.type === "password";
+
+            password.type = visible ? "text" : "password";
+            toggle.textContent = visible ? "Hide" : "Show";
+
+            toggle.setAttribute(
+                "aria-label",
+                visible ? "Hide password" : "Show password"
+            );
+        });
+    }
+
+});
+</script>
+{% endblock %}
